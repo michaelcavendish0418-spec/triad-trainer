@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="三和弦" />
+<meta name="theme-color" content="#eef2ff" />
+<meta name="format-detection" content="telephone=no" />
+<title>三和弦练习 · 手机版</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#eef2ff,#f7f7f9 60%) fixed;
+    color:#1d2330;min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:780px;margin:0 auto;padding:26px 16px 70px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+  .sub{color:#6b7280;font-size:13px;margin-bottom:16px}
+
+  .tabs{display:flex;gap:8px;margin:0 0 14px}
+  .tab{flex:1;padding:11px 6px;border-radius:12px;border:1px solid #e3e6ee;background:#fff;
+       font-size:13.5px;cursor:pointer;text-align:center;color:#4b5563;font-family:inherit;transition:.15s}
+  .tab:hover{border-color:#c7d2fe}
+  .tab.active{background:#1d2330;color:#fff;border-color:#1d2330;box-shadow:0 6px 18px rgba(29,35,48,.18)}
+
+  .card{background:#fff;border:1px solid #e8eaf0;border-radius:18px;padding:20px;
+        box-shadow:0 10px 30px rgba(20,25,40,.05)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;color:#6b7280;font-size:12.5px;gap:10px}
+  .badge{background:#eef2ff;color:#3b4cca;padding:4px 10px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap}
+  .qtext{font-size:25px;font-weight:700;margin:12px 0 4px;letter-spacing:1px;line-height:1.35}
+  .qtext .root{color:#3b4cca}
+  .qtext .notes{letter-spacing:3px}
+  .qhint{color:#8a94a6;font-size:12.5px;margin-bottom:14px;line-height:1.6}
+
+  /* 三个空槽 */
+  .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+  .slot{border:1.5px dashed #d8dde8;border-radius:14px;background:#fbfcfe;padding:12px 6px;text-align:center;cursor:pointer;transition:.15s}
+  .slot.filled{border-style:solid;border-color:#c7d2fe;background:#f5f7ff}
+  .slot.cur{border-color:#3b4cca;box-shadow:0 0 0 3px rgba(59,76,202,.12)}
+  .slot .sn{font-size:24px;font-weight:700;letter-spacing:1px;line-height:1.25}
+  .slot .sl{font-size:11.5px;color:#8a94a6;margin-top:2px}
+  .slot.filled .sn{color:#3b4cca}
+
+  /* 键盘 */
+  .panel{margin-top:14px}
+  .panelTitle{font-size:12.5px;color:#6b7280;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+  .panelTitle span{color:#9aa3b2}
+  .piano{position:relative;height:150px;background:#0f1522;border-radius:12px;padding:6px;user-select:none}
+  .pianoInner{position:relative;height:100%}
+  .wkey{position:absolute;top:0;bottom:0;background:linear-gradient(#fff,#eef1f7);border:1px solid #c9cfdb;
+        border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;
+        font-size:12px;color:#6b7280;cursor:pointer}
+  .wkey:hover{background:#e8ecff}
+  .bkey{position:absolute;top:0;height:60%;background:linear-gradient(#3b4cca,#1b2340);border-radius:0 0 6px 6px;
+        color:#dbe2ff;font-size:9.5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;
+        cursor:pointer;z-index:2;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+  .bkey:hover{background:linear-gradient(#5b6cff,#2a3570)}
+  .piano.dead .wkey,.piano.dead .bkey{pointer-events:none;opacity:.55}
+
+  /* 音名表 */
+  .namegrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .nbtn{padding:7px 0;border-radius:9px;border:1px solid #e5e8f0;background:#fbfcfe;font-size:12.5px;
+        cursor:pointer;font-family:inherit;color:#1d2330;transition:.12s}
+  .nbtn:hover{border-color:#c7d2fe;background:#f2f5ff}
+  .nbtn.used{background:#eef2ff;border-color:#bfc9ff;color:#3b4cca;font-weight:700}
+  .namegrid.dead .nbtn{pointer-events:none;opacity:.6}
+  .accRow{display:flex;gap:6px;align-items:center;font-size:11px;color:#9aa3b2;margin:2px 0 0}
+
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;border:1.5px solid #e6e9f0;
+       background:#fbfcfe;cursor:pointer;font-size:19px;letter-spacing:1.5px;transition:.15s;text-align:left;
+       font-family:inherit;color:#1d2330}
+  .opt:hover{border-color:#c7d2fe;background:#f5f7ff}
+  .opt .num{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:#eef1f7;color:#6b7280;
+            display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:0}
+  .opt.ok{border-color:#16a34a;background:#f0fdf4}
+  .opt.ok .num{background:#16a34a;color:#fff}
+  .opt.no{border-color:#dc2626;background:#fef2f2}
+  .opt.no .num{background:#dc2626;color:#fff}
+  .opt.lock{cursor:default}
+  .opt.dim{opacity:.5}
+
+  .fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.75;display:none}
+  .fb.show{display:block}
+  .fb.good{background:#f0fdf4;border:1px solid #bbf7d0}
+  .fb.warn{background:#fffbeb;border:1px solid #fde68a}
+  .fb.bad{background:#fef2f2;border:1px solid #fecaca}
+  .fb b{color:#111}
+  .fb .k{display:inline-block;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:2px 8px;margin:2px 2px;font-size:13px}
+
+  .actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+  .btn{padding:12px 18px;border-radius:12px;border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+  .btn.primary{background:#1d2330;color:#fff}
+  .btn.primary:hover{background:#2b3446}
+  .btn.ghost{background:#fff;border:1px solid #e3e6ee;color:#374151}
+  .btn.ghost:hover{border-color:#c7d2fe}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .switch{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-size:13px;color:#4b5563;margin-left:auto}
+  .switch input{width:16px;height:16px;accent-color:#3b4cca}
+
+  .cheat{margin-top:14px;border:1px dashed #dfe3ee;border-radius:14px;background:#fafbff;overflow:hidden}
+  .cheat summary{cursor:pointer;padding:11px 16px;font-size:13px;color:#3b4cca;font-weight:600;list-style:none}
+  .cheat summary::-webkit-details-marker{display:none}
+  .cheat .cheatBody{padding:0 16px 14px;font-size:14px;color:#374151;line-height:2}
+  .cheat code{background:#eef2ff;color:#3b4cca;border-radius:6px;padding:1px 7px;font-size:13px;font-family:inherit}
+
+  .statsGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px}
+  .stat{background:#f7f8fc;border-radius:14px;padding:13px 8px;text-align:center}
+  .stat b{display:block;font-size:21px;line-height:1.3}
+  .stat span{font-size:11.5px;color:#6b7280}
+  h3{font-size:14px;margin:18px 0 10px;color:#374151}
+  .rank{display:grid;gap:8px}
+  .rankRow{display:flex;align-items:center;gap:10px;font-size:13px}
+  .rankName{width:104px;color:#374151;flex:0 0 104px}
+  .rankBar{flex:1;height:10px;background:#eef1f7;border-radius:99px;overflow:hidden}
+  .rankBar i{display:block;height:100%;background:linear-gradient(90deg,#fb923c,#f97316);border-radius:99px}
+  .rankNum{width:26px;text-align:right;color:#9ca3af;flex:0 0 26px}
+  .list{display:grid;gap:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fbfcfe;
+        border:1px solid #e8eaf0;border-radius:12px;padding:10px 14px;font-size:14px}
+  .item .r{font-size:19px;letter-spacing:1.5px}
+  .item .cnt{font-size:12px;color:#dc2626;background:#fef2f2;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .empty{color:#9ca3af;font-size:13px;padding:8px 0}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1d2330;color:#fff;
+         padding:10px 18px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:520px){
+    .qtext{font-size:21px}
+    .opt{font-size:17px;padding:13px 14px}
+    .piano{height:120px}
+    .stat b{font-size:18px}
+    .slot .sn{font-size:20px}
+  }
+
+  /* ================= 手机版适配 ================= */
+  html{-webkit-text-size-adjust:100%;background:#f7f7f9}
+  body{-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom);
+       background:linear-gradient(180deg,#eef2ff 0,#f7f7f9 320px) no-repeat #f7f7f9}
+  .wrap{padding:16px 12px calc(46px + env(safe-area-inset-bottom))}
+  .tab,.opt,.nbtn,.slot,.wkey,.bkey,.btn,.switch{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .opt:active{transform:scale(.99);background:#eef2ff}
+  .nbtn:active{background:#e4e9ff}
+  .wkey:active{background:#dfe5ff}
+  .bkey:active{background:#5b6cff}
+  .btn:active{transform:scale(.98)}
+  .slot{padding:16px 4px}
+  .piano{height:158px}
+  .actions{gap:8px}
+  .actions .btn{flex:1 1 auto;min-height:46px;font-size:14.5px}
+  .switch{margin-left:0;flex:1 1 100%}
+  @media (max-width:520px){
+    h1{font-size:19px;text-align:center}
+    .sub{font-size:11.5px;text-align:center;margin-bottom:12px;line-height:1.6}
+    .card{padding:14px;border-radius:16px}
+    .tabs{gap:6px}
+    .tab{padding:12px 2px;font-size:12.5px}
+    .qtext{font-size:20px;text-align:center}
+    .qhint{font-size:11.5px;text-align:center}
+    .slots{gap:8px}
+    .slot .sn{font-size:19px}
+    .slot .sl{font-size:10.5px}
+    .piano{height:136px}
+    .namegrid{gap:4px}
+    .nbtn{min-height:38px;font-size:12.5px;padding:6px 0;border-radius:8px}
+    .panelTitle{font-size:11.5px}
+    .panelTitle span{display:none}
+    .statsGrid{grid-template-columns:repeat(2,1fr)}
+    .fb{font-size:13px}
+    .actions .btn{min-height:48px;font-size:15px}
+    #nextBtn{flex:1 1 100%}
+    .cheat summary{font-size:12.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>三和弦练习 · 大小增减</h1>
+  <div class="sub">根音 C D E F G A B · 共 28 个三和弦 · 上面键盘点 3 个键，或下面音名表精确拼写</div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="fill">拼写填空</button>
+    <button class="tab" data-mode="reverse">反向判断</button>
+    <button class="tab" data-mode="stats">统计 / 错题本</button>
+  </div>
+
+  <section id="quiz">
+    <div class="card">
+      <div class="qhead">
+        <span id="qtag" class="badge">填空</span>
+        <span id="qscore">已答 0 题 · 正确率 0%</span>
+      </div>
+      <div id="qtext" class="qtext"></div>
+      <div id="qhint" class="qhint"></div>
+
+      <div id="fillArea">
+        <div id="slots" class="slots"></div>
+        <div class="panel">
+          <div class="panelTitle"><span>🎹 钢琴键盘</span><span>按音高判定；写法不标准只提示不扣分</span></div>
+          <div id="piano" class="piano"><div class="pianoInner" id="pianoInner"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panelTitle"><span>🎼 全部音名</span><span>重降 𝄫 · 降 ♭ · 还原 · 升 ♯ · 重升 𝄪</span></div>
+          <div id="grid" class="namegrid"></div>
+        </div>
+      </div>
+
+      <div id="opts" class="opts" hidden></div>
+      <div id="fb" class="fb"></div>
+
+      <div class="actions">
+        <button id="nextBtn" class="btn primary" disabled>提交答案（Enter）</button>
+        <button id="clearBtn" class="btn ghost">清空</button>
+        <button id="playBtn" class="btn ghost" disabled>🔊 播放</button>
+        <label class="switch"><input type="checkbox" id="wrongOnly" /><span>只练错题</span></label>
+      </div>
+
+      <details class="cheat">
+        <summary>📖 口诀表（点开）</summary>
+        <div class="cheatBody">
+          大三：<code>根 三 五</code><br>
+          小三：<code>根 降三 五</code><br>
+          减三：<code>根 降三 降五</code><br>
+          增三：<code>根 三 升五</code><br>
+          <span style="color:#6b7280">“三”是三度音、“五”是五度音；降/升就是把它降低/升高半音。𝄪 = 重升，𝄫 = 重降。</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="stats" hidden>
+    <div class="card">
+      <div class="statsGrid">
+        <div class="stat"><b id="sTotal">0</b><span>已答题数</span></div>
+        <div class="stat"><b id="sAcc">0%</b><span>音高正确率</span></div>
+        <div class="stat"><b id="sPerfect">0%</b><span>写法完美率</span></div>
+        <div class="stat"><b id="sWrong">0</b><span>错题种类</span></div>
+      </div>
+      <h3>错得最多</h3>
+      <div id="sRank" class="rank"></div>
+      <h3>错题本</h3>
+      <div id="sList" class="list"></div>
+      <div class="actions">
+        <button id="clearAll" class="btn ghost">清空记录</button>
+        <button id="backBtn" class="btn primary">继续练习</button>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 数据 ================= */
+  const QUAL = {
+    M: { name: '大三', formula: '根音 + 大三度 + 纯五度', tips: '根 三 五' },
+    m: { name: '小三', formula: '根音 + 小三度 + 纯五度', tips: '根 降三 五' },
+    d: { name: '减三', formula: '根音 + 小三度 + 减五度', tips: '根 降三 降五' },
+    A: { name: '增三', formula: '根音 + 大三度 + 增五度', tips: '根 三 升五' }
+  };
+  const QKEYS = ['M', 'm', 'd', 'A'];
+
+  const RAW = [
+    ['C', 'M', ['C', 'E', 'G']],       ['C', 'm', ['C', 'E♭', 'G']],
+    ['C', 'd', ['C', 'E♭', 'G♭']],     ['C', 'A', ['C', 'E', 'G♯']],
+    ['D', 'M', ['D', 'F♯', 'A']],      ['D', 'm', ['D', 'F', 'A']],
+    ['D', 'd', ['D', 'F', 'A♭']],      ['D', 'A', ['D', 'F♯', 'A♯']],
+    ['E', 'M', ['E', 'G♯', 'B']],      ['E', 'm', ['E', 'G', 'B']],
+    ['E', 'd', ['E', 'G', 'B♭']],      ['E', 'A', ['E', 'G♯', 'B♯']],
+    ['F', 'M', ['F', 'A', 'C']],       ['F', 'm', ['F', 'A♭', 'C']],
+    ['F', 'd', ['F', 'A♭', 'C♭']],     ['F', 'A', ['F', 'A', 'C♯']],
+    ['G', 'M', ['G', 'B', 'D']],       ['G', 'm', ['G', 'B♭', 'D']],
+    ['G', 'd', ['G', 'B♭', 'D♭']],     ['G', 'A', ['G', 'B', 'D♯']],
+    ['A', 'M', ['A', 'C♯', 'E']],      ['A', 'm', ['A', 'C', 'E']],
+    ['A', 'd', ['A', 'C', 'E♭']],      ['A', 'A', ['A', 'C♯', 'E♯']],
+    ['B', 'M', ['B', 'D♯', 'F♯']],     ['B', 'm', ['B', 'D', 'F♯']],
+    ['B', 'd', ['B', 'D', 'F']],       ['B', 'A', ['B', 'D♯', 'F𝄪']]
+  ];
+
+  const CHORDS = RAW.map(function (r) {
+    return { id: r[0] + '|' + r[1], root: r[0], q: r[1], notes: r[2] };
+  });
+  const byId = {};
+  CHORDS.forEach(function (c) { byId[c.id] = c; });
+
+  /* ================= 音高 ================= */
+  const LETTER = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const ACC = { '𝄫': -2, '♭': -1, '': 0, '♯': 1, '𝄪': 2 };
+
+  function accOf(note) {
+    let a = 0;
+    // 注意：𝄪/𝄫 是 BMP 外的字符（占两个 UTF-16 单元），必须用 for...of 按码点遍历
+    for (const ch of note.slice(1)) a += (ACC[ch] || 0);
+    return a;
+  }
+  function pcOf(note) {
+    return ((LETTER[note[0]] + accOf(note)) % 12 + 12) % 12;
+  }
+  function midiOf(note, oct) {
+    return 12 * (oct + 1) + LETTER[note[0]] + accOf(note);
+  }
+  function chordMidi(chord) {
+    const out = [];
+    let prev = -1;
+    chord.notes.forEach(function (n) {
+      let m = midiOf(n, 4);
+      while (m <= prev) m += 12;
+      out.push(m); prev = m;
+    });
+    return out;
+  }
+  function normName(n) { return n.replace('♮', ''); }
+
+  /* ================= 播放 ================= */
+  let actx = null;
+  function play(chord) {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + 0.04;
+      chordMidi(chord).forEach(function (m, i) {
+        const f = 440 * Math.pow(2, (m - 69) / 12);
+        const osc = actx.createOscillator();
+        const g = actx.createGain();
+        const st = t0 + i * 0.07;
+        osc.type = 'triangle';
+        osc.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, st);
+        g.gain.exponentialRampToValueAtTime(0.16, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + 1.5);
+        osc.connect(g); g.connect(actx.destination);
+        osc.start(st); osc.stop(st + 1.6);
+      });
+    } catch (e) { }
+  }
+
+  /* ================= 记录 ================= */
+  const LS = 'triad-trainer-v2';
+  const blank = function () { return { total: 0, right: 0, perfect: 0, wrong: {}, log: [] }; };
+  let stats = blank();
+  (function () {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS));
+      if (s && typeof s.total === 'number') {
+        stats = {
+          total: s.total || 0, right: s.right || 0, perfect: s.perfect || 0,
+          wrong: s.wrong || {}, log: s.log || []
+        };
+      }
+    } catch (e) { }
+  })();
+  function save() { try { localStorage.setItem(LS, JSON.stringify(stats)); } catch (e) { } }
+
+  /* ================= 工具 ================= */
+  const $ = function (s) { return document.querySelector(s); };
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  const pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  const acc1 = function () { return stats.total ? Math.round(stats.right * 100 / stats.total) : 0; };
+  const acc2 = function () { return stats.total ? Math.round(stats.perfect * 100 / stats.total) : 0; };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
+  }
+
+  /* ================= 状态 ================= */
+  let mode = 'fill';        // fill | reverse
+  let view = 'quiz';
+  let onlyWrong = false;
+  let current = null;
+  let slots = [null, null, null];
+  let lastId = null;
+
+  /* ================= 键盘 / 音名表（只建一次） ================= */
+  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const BLACK_AFTER = [0, 1, 3, 4, 5];   // 每个八度内，黑键位于第几个白键之后
+
+  function buildPiano() {
+    const inner = $('#pianoInner');
+    inner.innerHTML = '';
+    const W = 100 / 14;
+    let i = 0;
+    for (let o = 0; o < 2; o++) {
+      for (let k = 0; k < 7; k++) {
+        const el = document.createElement('div');
+        el.className = 'wkey';
+        el.style.left = (i * W) + '%';
+        el.style.width = W + '%';
+        el.textContent = LETTERS[k];
+        (function (name) {
+          el.addEventListener('click', function () { pickNote(name, 'kb'); });
+        })(LETTERS[k]);
+        inner.appendChild(el);
+        i++;
+      }
+    }
+    const bw = W * 0.62;
+    for (let o = 0; o < 2; o++) {
+      BLACK_AFTER.forEach(function (after) {
+        const wIdx = o * 7 + after;
+        const el = document.createElement('div');
+        el.className = 'bkey';
+        el.style.left = ((wIdx + 1) * W - bw / 2) + '%';
+        el.style.width = bw + '%';
+        el.textContent = LETTERS[after] + '♯';
+        (function (name) {
+          el.addEventListener('click', function () { pickNote(name, 'kb'); });
+        })(LETTERS[after] + '♯');
+        inner.appendChild(el);
+      });
+    }
+  }
+
+  function buildGrid() {
+    const grid = $('#grid');
+    grid.innerHTML = '';
+    const accs = ['𝄫', '♭', '', '♯', '𝄪'];
+    accs.forEach(function (acc) {
+      LETTERS.forEach(function (L) {
+        const name = L + acc;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nbtn';
+        btn.textContent = name;
+        btn.addEventListener('click', function () { pickNote(name, 'grid'); });
+        grid.appendChild(btn);
+      });
+    });
+  }
+
+  /* ================= 填入 ================= */
+  function pickNote(name, src) {
+    if (!current || current.answered) return;
+    const idx = slots.indexOf(null);
+    if (idx < 0) { toast('三个音都填好了，点「提交答案」'); return; }
+    const pc = pcOf(name);
+    if (slots.some(function (s) { return s && s.pc === pc; })) {
+      toast('这个音已经选过了');
+      return;
+    }
+    slots[idx] = { name: name, pc: pc, src: src };
+    renderSlots();
+    updateNext();
+  }
+
+  function renderSlots() {
+    const box = $('#slots');
+    box.innerHTML = '';
+    const labels = ['低音（根）', '三音', '五音'];
+    slots.forEach(function (s, i) {
+      const d = document.createElement('div');
+      d.className = 'slot' + (s ? ' filled' : '');
+      if (!s && slots.indexOf(null) === i) d.className += ' cur';
+      const sn = document.createElement('div');
+      sn.className = 'sn';
+      sn.textContent = s ? s.name : '？';
+      const sl = document.createElement('div');
+      sl.className = 'sl';
+      sl.textContent = labels[i];
+      d.appendChild(sn); d.appendChild(sl);
+      d.addEventListener('click', function () {
+        if (!current || current.answered || !s) return;
+        slots.splice(i, 1);
+        slots.push(null);
+        renderSlots();
+        updateNext();
+      });
+      box.appendChild(d);
+    });
+    // 标记已用过的音名
+    const used = slots.filter(Boolean).map(function (s) { return normName(s.name); });
+    Array.prototype.forEach.call($('#grid').children, function (btn) {
+      const t = normName(btn.textContent);
+      btn.classList.toggle('used', used.indexOf(t) >= 0);
+    });
+  }
+
+  function updateNext() {
+    const btn = $('#nextBtn');
+    if (!current) { btn.disabled = true; return; }
+    if (current.answered) { btn.disabled = false; btn.textContent = '下一题（Enter）'; return; }
+    if (current.type === 'fill') {
+      btn.textContent = '提交答案（Enter）';
+      btn.disabled = slots.indexOf(null) >= 0;
+    } else {
+      btn.textContent = '选一个（1~4）';
+      btn.disabled = true;
+    }
+  }
+
+  /* ================= 出题 ================= */
+  function pool() {
+    if (onlyWrong) {
+      const p = CHORDS.filter(function (c) { return (stats.wrong[c.id] || 0) > 0; });
+      if (p.length) return p;
+    }
+    return CHORDS;
+  }
+
+  function newQuestion() {
+    const p = pool();
+    let chord = pick(p);
+    let guard = 0;
+    while (p.length > 1 && chord.id === lastId && guard++ < 20) chord = pick(p);
+    lastId = chord.id;
+
+    slots = [null, null, null];
+    if (mode === 'fill') {
+      current = { type: 'fill', chord: chord, answered: false };
+    } else {
+      current = {
+        type: 'reverse', chord: chord, answered: false, sel: -1,
+        options: shuffle(QKEYS.map(function (k) { return { key: k, label: QUAL[k].name }; }))
+      };
+    }
+    render();
+  }
+
+  /* ================= 渲染 ================= */
+  function render() {
+    const c = current.chord;
+    $('#qscore').textContent = '已答 ' + stats.total + ' 题 · 正确率 ' + acc1() + '%';
+    const fb = $('#fb');
+    fb.className = 'fb'; fb.innerHTML = '';
+    $('#playBtn').disabled = true;
+
+    $('#fillArea').hidden = current.type !== 'fill';
+    $('#opts').hidden = current.type !== 'reverse';
+    $('#clearBtn').hidden = current.type !== 'fill';
+
+    if (current.type === 'fill') {
+      $('#qtag').textContent = '拼写填空';
+      $('#qtext').innerHTML = '根音 <span class="root">' + c.root + '</span> · ' + QUAL[c.q].name;
+      $('#qhint').textContent = '依次点选 低音 → 三音 → 五音（点已填的格子可以撤回；键盘按音高判，音名表按写法判）';
+      $('#piano').classList.remove('dead');
+      $('#grid').classList.remove('dead');
+      renderSlots();
+    } else {
+      $('#qtag').textContent = '反向判断';
+      $('#qtext').innerHTML = '<span class="notes">' + c.notes.join(' – ') + '</span>';
+      $('#qhint').textContent = '这三个音构成哪种三和弦？（最低音 ' + c.notes[0] + ' 为根音）';
+      const box = $('#opts');
+      box.innerHTML = '';
+      current.options.forEach(function (opt, i) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt';
+        btn.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + opt.label + '</span>';
+        btn.addEventListener('click', function () { chooseOpt(i); });
+        box.appendChild(btn);
+      });
+    }
+    updateNext();
+  }
+
+  /* ================= 判定（填空） ================= */
+  const INAME = { 3: '小三度', 4: '大三度', 6: '减五度', 7: '纯五度', 8: '增五度' };
+
+  function explain(chord) {
+    const m = chordMidi(chord);
+    const t = m[1] - m[0], f = m[2] - m[0];
+    return QUAL[chord.q].formula +
+      '：<span class="k">' + chord.notes[0] + '→' + chord.notes[1] + ' ' + (INAME[t] || t + ' 半音') + '</span>' +
+      '<span class="k">' + chord.notes[0] + '→' + chord.notes[2] + ' ' + (INAME[f] || f + ' 半音') + '</span>' +
+      '<div style="margin-top:6px;color:#6b7280">口诀：<b>' + QUAL[chord.q].tips + '</b></div>';
+  }
+
+  function submitFill() {
+    if (!current || current.answered || slots.indexOf(null) >= 0) return;
+    current.answered = true;
+    const c = current.chord;
+    const cp = c.notes.map(pcOf);
+    const okPitch = slots.every(function (s, i) { return s.pc === cp[i]; });
+    const okSpell = slots.every(function (s, i) { return normName(s.name) === normName(c.notes[i]); });
+
+    const mine = slots.map(function (s) { return s.name; }).join(' – ');
+    const right = c.notes.join(' – ');
+    const sortedMine = slots.map(function (s) { return s.pc; }).slice().sort().join(',');
+    const sortedRight = cp.slice().sort().join(',');
+
+    stats.total++;
+    if (okPitch) stats.right++;
+    if (okPitch && okSpell) stats.perfect++;
+    if (!okPitch) stats.wrong[c.id] = (stats.wrong[c.id] || 0) + 1;
+    stats.log.push({ id: c.id, mode: 'fill', ok: okPitch, spell: okSpell, t: Date.now() });
+    if (stats.log.length > 600) stats.log.splice(0, stats.log.length - 600);
+    save();
+
+    const fb = $('#fb');
+    let cls = 'good', head = '✓ 完全正确';
+    let extra = '';
+    if (!okPitch) {
+      cls = 'bad';
+      head = '✗ 不对';
+      if (sortedMine === sortedRight) extra = '<div style="margin-top:6px">三个音其实是对的，但<b>顺序不对</b>：要从低到高按「根 — 三 — 五」叠置。</div>';
+    } else if (!okSpell) {
+      cls = 'warn';
+      head = '✓ 音高对了（写法可以更规范）';
+      extra = '<div style="margin-top:6px">你写的是 ' + mine + '，规范写法是 <b>' + right + '</b>。' +
+        '三和弦按三度叠置命名，音名必须用根音上方的三度音、五度音来写。</div>';
+    }
+    fb.className = 'fb show ' + cls;
+    fb.innerHTML = '<div style="font-weight:700;margin-bottom:4px">' + head + '</div>' +
+      '<div><b>' + c.root + ' ' + QUAL[c.q].name + ' = ' + right + '</b></div>' + extra +
+      '<div style="margin-top:6px">' + explain(c) + '</div>';
+
+    $('#qscore').textContent = '已答 ' + stats.total + ' 题 · 正确率 ' + acc1() + '%';
+    $('#piano').classList.add('dead');
+    $('#grid').classList.add('dead');
+    $('#playBtn').disabled = false;
+    updateNext();
+  }
+
+  /* ================= 判定（反向） ================= */
+  function chooseOpt(i) {
+    if (!current || current.answered) return;
+    current.answered = true;
+    current.sel = i;
+    const opt = current.options[i];
+    const ok = opt.key === current.chord.q;
+
+    stats.total++;
+    if (ok) { stats.right++; stats.perfect++; }
+    else stats.wrong[current.chord.id] = (stats.wrong[current.chord.id] || 0) + 1;
+    stats.log.push({ id: current.chord.id, mode: 'reverse', ok: ok, spell: ok, t: Date.now() });
+    if (stats.log.length > 600) stats.log.splice(0, stats.log.length - 600);
+    save();
+
+    Array.prototype.forEach.call($('#opts').children, function (btn, idx) {
+      btn.classList.add('lock');
+      const o = current.options[idx];
+      if (o.key === current.chord.q) btn.classList.add('ok');
+      else if (idx === i) btn.classList.add('no');
+      else btn.classList.add('dim');
+    });
+
+    const c = current.chord;
+    const fb = $('#fb');
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = '<div style="font-weight:700;margin-bottom:4px">' + (ok ? '✓ 答对了' : '✗ 答错了') + '</div>' +
+      '<div><b>' + c.notes.join(' – ') + ' = ' + c.root + ' ' + QUAL[c.q].name + '</b></div>' +
+      '<div style="margin-top:6px">' + explain(c) + '</div>';
+
+    $('#qscore').textContent = '已答 ' + stats.total + ' 题 · 正确率 ' + acc1() + '%';
+    $('#playBtn').disabled = false;
+    updateNext();
+  }
+
+  /* ================= 统计视图 ================= */
+  function renderStats() {
+    $('#sTotal').textContent = stats.total;
+    $('#sAcc').textContent = acc1() + '%';
+    $('#sPerfect').textContent = acc2() + '%';
+    const wrongIds = Object.keys(stats.wrong).filter(function (k) { return stats.wrong[k] > 0; });
+    $('#sWrong').textContent = wrongIds.length;
+
+    const rank = $('#sRank');
+    rank.innerHTML = '';
+    const sorted = wrongIds.slice().sort(function (a, b) { return stats.wrong[b] - stats.wrong[a]; }).slice(0, 8);
+    if (!sorted.length) {
+      rank.innerHTML = '<div class="empty">还没有错题，先去做几题吧。</div>';
+    } else {
+      const max = stats.wrong[sorted[0]];
+      sorted.forEach(function (id) {
+        const c = byId[id];
+        const row = document.createElement('div');
+        row.className = 'rankRow';
+        row.innerHTML = '<span class="rankName">' + c.root + ' ' + QUAL[c.q].name + '</span>' +
+          '<span class="rankBar"><i style="width:' + Math.max(8, stats.wrong[id] * 100 / max) + '%"></i></span>' +
+          '<span class="rankNum">' + stats.wrong[id] + '</span>';
+        rank.appendChild(row);
+      });
+    }
+
+    const list = $('#sList');
+    list.innerHTML = '';
+    if (!wrongIds.length) {
+      list.innerHTML = '<div class="empty">错题本是空的。</div>';
+    } else {
+      wrongIds.slice().sort(function (a, b) { return stats.wrong[b] - stats.wrong[a]; }).forEach(function (id) {
+        const c = byId[id];
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = '<span><span class="r">' + c.notes.join(' ') + '</span>' +
+          '<span style="color:#6b7280;margin-left:10px;font-size:13px">' + c.root + ' ' + QUAL[c.q].name + '</span></span>' +
+          '<span class="cnt">错 ' + stats.wrong[id] + ' 次</span>';
+        list.appendChild(div);
+      });
+    }
+  }
+
+  /* ================= 视图 ================= */
+  function setView(v) {
+    view = v;
+    const isStats = v === 'stats';
+    $('#quiz').hidden = isStats;
+    $('#stats').hidden = !isStats;
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-mode') === v);
+    });
+    if (isStats) {
+      renderStats();
+    } else {
+      mode = v;
+      newQuestion();
+    }
+  }
+
+  /* ================= 事件 ================= */
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      const m = t.getAttribute('data-mode');
+      if (m === 'stats' && view === 'stats') return;
+      setView(m);
+    });
+  });
+
+  $('#nextBtn').addEventListener('click', function () {
+    if (!current) return;
+    if (!current.answered) submitFill();
+    else newQuestion();
+  });
+  $('#clearBtn').addEventListener('click', function () {
+    if (!current || current.answered) return;
+    slots = [null, null, null];
+    renderSlots(); updateNext();
+  });
+  $('#playBtn').addEventListener('click', function () {
+    if (current && current.answered) play(current.chord);
+  });
+  $('#wrongOnly').addEventListener('change', function (e) {
+    onlyWrong = e.target.checked;
+    if (onlyWrong) {
+      const n = CHORDS.filter(function (c) { return (stats.wrong[c.id] || 0) > 0; }).length;
+      if (!n) { toast('还没有错题，先正常练习'); e.target.checked = false; onlyWrong = false; return; }
+      toast('只练错题：' + n + ' 个');
+    }
+    if (view !== 'stats') newQuestion();
+  });
+  $('#clearAll').addEventListener('click', function () {
+    if (!confirm('确定清空全部记录和错题本？')) return;
+    stats = blank(); save(); renderStats(); toast('已清空');
+  });
+  $('#backBtn').addEventListener('click', function () { setView(mode); });
+
+  document.addEventListener('keydown', function (e) {
+    if (view === 'stats') return;
+    if (e.key === 'Enter') {
+      if (current && current.answered) { e.preventDefault(); newQuestion(); }
+      else if (current && current.type === 'fill' && slots.indexOf(null) < 0) { e.preventDefault(); submitFill(); }
+      return;
+    }
+    if (e.key === 'Backspace') {
+      if (current && !current.answered && slots.some(Boolean)) {
+        e.preventDefault();
+        const filled = slots.filter(Boolean);
+        filled.pop();
+        slots = filled.concat([null, null, null]).slice(0, 3);
+        renderSlots(); updateNext();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (current && !current.answered) { slots = [null, null, null]; renderSlots(); updateNext(); }
+      return;
+    }
+    if (current && current.type === 'reverse' && !current.answered && e.key >= '1' && e.key <= '4') {
+      const i = parseInt(e.key, 10) - 1;
+      if (current.options[i]) chooseOpt(i);
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      if (current && current.answered) play(current.chord);
+    }
+  });
+
+  /* ================= 启动 ================= */
+  buildPiano();
+  buildGrid();
+  setView('fill');
+})();
+</script>
+</body>
+</html>
